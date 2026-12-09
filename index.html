@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Thực Chiến Cho Kế Toán – Tự Động Hóa Công Việc & Báo Cáo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b1320;
+  --soft:#4b5563;
+  --muted:#6b7280;
+  --bg:#f8f9fb;
+  --surface:#ffffff;
+  --surface-alt:#f1f4f8;
+  --line:#e5e7eb;
+  --line-strong:#d1d5db;
+  --navy:#0f294a;
+  --navy-mid:#1d4272;
+  --amber:#d97706;
+  --amber-bright:#f59e0b;
+  --amber-soft:#fffbeb;
+  --amber-border:#fde68a;
+  --emerald:#047857;
+  --emerald-soft:#ecfdf5;
+  --emerald-border:#a7f3d0;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;
+  font-size:16.5px;
+  line-height:1.68;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px;position:relative}
+h1,h2,h3{font-family:Lora,Georgia,serif;font-weight:600;letter-spacing:-.018em;text-wrap:balance}
+p,li{text-wrap:pretty}
+.nb{white-space:nowrap}
+.btn,.pill,.badge{white-space:nowrap}
+summary>span{flex:1;min-width:0}
+summary:after{flex:none;width:22px;height:24px;display:flex;align-items:center;justify-content:center}
+@media(max-width:380px){header.hero h1{font-size:32px}}
+
+/* Subtle architectural grid background */
+.bg-grid{
+  background-image:
+    linear-gradient(to right, rgba(15,41,74,.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15,41,74,.03) 1px, transparent 1px);
+  background-size:32px 32px;
+}
+
+/* Navigation */
+nav{
+  position:sticky;top:0;z-index:20;
+  background:rgba(255,255,255,.88);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.logo{
+  font-weight:700;font-size:15.5px;color:var(--navy);
+  display:flex;align-items:center;gap:8px;letter-spacing:-.01em;
+}
+.logo-mark{
+  width:28px;height:28px;border-radius:8px;
+  background:var(--navy);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:Lora,serif;font-weight:600;font-size:15px;
+}
+.logo span{
+  background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-border);
+  padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;
+}
+.navlinks{display:flex;gap:22px;font-size:13.5px;color:var(--soft);font-weight:500}
+.navlinks a{text-decoration:none;transition:color .15s}
+.navlinks a:hover{color:var(--navy)}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--navy);color:#fff;text-decoration:none;
+  font-weight:600;font-size:15.5px;padding:13px 24px;border-radius:12px;
+  transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease;
+  cursor:pointer;border:1px solid transparent;
+}
+.btn:hover{transform:translateY(-1px);background:var(--navy-mid);box-shadow:0 12px 24px -12px rgba(15,41,74,.45)}
+.btn.y{
+  background:var(--amber-bright);color:var(--ink);font-weight:700;
+  box-shadow:0 8px 20px -10px rgba(217,119,6,.5);
+}
+.btn.y:hover{background:#eab308;box-shadow:0 12px 24px -10px rgba(217,119,6,.6)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong)}
+.btn.ghost:hover{border-color:var(--navy);color:var(--navy);background:#fff}
+.btn.sm{padding:8px 15px;font-size:13.5px;border-radius:10px}
+
+/* Hero Section */
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  background:var(--surface);color:var(--navy);
+  padding:6px 14px;border-radius:999px;
+  border:1px solid var(--line-strong);
+  box-shadow:0 2px 6px rgba(15,41,74,.04);
+}
+.eyebrow-dot{width:7px;height:7px;border-radius:99px;background:var(--emerald)}
+
+header.hero{
+  padding:60px 0 58px;
+  background:
+    radial-gradient(ellipse 75% 55% at 88% 12%, rgba(15,41,74,.06), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 15% 90%, rgba(217,119,6,.07), transparent 60%),
+    var(--surface);
+  border-bottom:1px solid var(--line);
+}
+.hero .wrap{display:grid;grid-template-columns:1.18fr .82fr;gap:48px;align-items:center}
+h1{
+  font-size:clamp(34px,4.8vw,54px);line-height:1.1;
+  margin:18px 0 14px;color:var(--navy);
+}
+h1 em{
+  font-style:italic;color:var(--ink);
+  background:linear-gradient(transparent 60%,var(--amber-soft) 60%);
+  box-shadow:inset 0 -3px 0 var(--amber-bright);
+  padding:0 .04em;
+}
+.tagline{
+  font-family:Lora,serif;font-size:20px;line-height:1.42;
+  margin:0 0 14px;color:var(--ink);font-weight:500;
+}
+.lead{font-size:17px;color:var(--soft);margin:0 0 24px;max-width:565px}
+.lead .hook{color:var(--ink);font-weight:600}
+
+.price-box{
+  display:inline-flex;flex-direction:column;gap:4px;
+  background:var(--bg);border:1px solid var(--line);border-radius:16px;
+  padding:14px 20px;margin-bottom:20px;
+}
+.heroprice{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.heroprice s{font-family:Lora,serif;font-size:20px;color:var(--muted);text-decoration-color:var(--amber);text-decoration-thickness:2px}
+.heroprice b{font-family:Lora,serif;font-size:38px;line-height:1;color:var(--navy)}
+.heroprice .off{
+  background:var(--emerald-soft);color:var(--emerald);border:1px solid var(--emerald-border);
+  font-weight:700;font-size:12px;border-radius:999px;padding:3px 10px;
+}
+.small{font-size:13.5px;color:var(--muted);margin:0}
+
+.count{
+  display:flex;align-items:center;gap:12px;
+  background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--amber-bright);
+  border-radius:12px;padding:10px 16px;font-size:14.5px;margin:0 0 22px;max-width:520px;
+}
+.count .dot{
+  width:28px;height:28px;border-radius:8px;background:var(--amber-soft);color:var(--amber);
+  display:flex;align-items:center;justify-content:center;font-size:14px;flex:none;
+}
+.count b{font-family:Lora,serif;font-size:17px;color:var(--navy)}
+
+.cta-row{display:flex;gap:12px;flex-wrap:wrap}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.pill{
+  font-size:13px;font-weight:600;padding:6px 13px;border-radius:8px;
+  border:1px solid var(--line);background:var(--surface);color:var(--soft);
+}
+.pill.y{background:var(--amber-soft);border-color:var(--amber-border);color:#92400e}
+.pill.t{background:var(--emerald-soft);border-color:var(--emerald-border);color:var(--emerald)}
+
+/* Hero Executive Dashboard Card */
+.ph{
+  position:relative;width:100%;aspect-ratio:4/5;border-radius:24px;overflow:hidden;
+  background:linear-gradient(165deg,#0f294a 0%,#16365f 60%,#0c203a 100%);
+  box-shadow:0 28px 56px -28px rgba(11,19,32,.55);
+  max-width:430px;margin-left:auto;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:26px;color:#fff;border:1px solid rgba(255,255,255,.12);
+}
+.ph-header{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:rgba(255,255,255,.65);margin-bottom:14px;font-weight:600;
+}
+.ph-badge{
+  background:rgba(245,158,11,.18);color:#fcd34d;border:1px solid rgba(245,158,11,.35);
+  padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;
+}
+.ph-mock{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  border-radius:14px;padding:15px 16px;margin-bottom:12px;
+}
+.ph-mock .m-top{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:11.5px;color:#93c5fd;text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:6px;
+}
+.ph-mock .m-title{font-family:Lora,serif;font-size:17px;line-height:1.35;margin-bottom:10px;color:#fff}
+.ph-mock .m-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ph-mock .m-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--amber-bright);color:var(--ink);
+  font-size:12px;font-weight:700;padding:5px 11px;border-radius:7px;
+}
+.ph-mock .m-stat{font-size:12px;color:#6ee7b7;font-weight:600}
+.ph .tag{
+  margin-top:6px;background:#fff;color:var(--ink);
+  border-radius:14px;padding:13px 15px;font-size:13px;line-height:1.45;
+  box-shadow:0 12px 24px rgba(0,0,0,.22);
+}
+.ph .tag b{display:block;font-size:14px;color:var(--navy);margin-bottom:2px}
+
+/* Sections */
+section{padding:84px 0;position:relative}
+section.alt{
+  background:var(--surface-alt);
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+}
+section.warm{
+  background:#fcfbf7;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+}
+.kicker{
+  display:inline-block;font-size:12px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--amber);
+}
+section.alt .kicker{color:var(--emerald)}
+h2{
+  font-size:clamp(28px,3.8vw,40px);line-height:1.18;
+  margin:10px 0 12px;max-width:820px;color:var(--navy);
+}
+.sub{color:var(--soft);font-size:17px;max-width:720px;margin:0}
+
+/* Cards */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:38px}
+.gets{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:38px}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  padding:24px;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+  position:relative;box-shadow:0 2px 10px rgba(15,41,74,.03);
+}
+.card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 14px 28px -18px rgba(15,41,74,.2);
+  border-color:var(--line-strong);
+}
+.card h3{font-size:19px;margin:14px 0 7px;line-height:1.32;color:var(--navy)}
+.card p{margin:0;color:var(--soft);font-size:15.5px;line-height:1.6}
+
+.ico{
+  width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:14px;
+  background:var(--bg);color:var(--navy);border:1px solid var(--line);
+}
+.grid2 .card:nth-child(odd) .ico{background:var(--amber-soft);color:var(--amber);border-color:var(--amber-border)}
+.grid2 .card:nth-child(even) .ico{background:var(--emerald-soft);color:var(--emerald);border-color:var(--emerald-border)}
+.gets .card:nth-child(3n+1) .ico{background:var(--amber-soft);color:var(--amber);border-color:var(--amber-border)}
+.gets .card:nth-child(3n+2) .ico{background:#eff6ff;color:var(--navy);border-color:#bfdbfe}
+.gets .card:nth-child(3n) .ico{background:var(--emerald-soft);color:var(--emerald);border-color:var(--emerald-border)}
+
+.quote{
+  margin:36px 0 0;background:var(--surface);
+  border:1px solid var(--line);border-left:4px solid var(--navy);
+  border-radius:16px;padding:22px 26px;
+  font-family:Lora,serif;font-size:19.5px;line-height:1.55;max-width:860px;
+  color:var(--navy);box-shadow:0 4px 16px rgba(15,41,74,.04);position:relative;
+}
+.quote small{
+  display:block;font-family:'Be Vietnam Pro',sans-serif;font-size:13.5px;
+  color:var(--muted);font-weight:500;margin-top:10px;
+}
+
+/* Timeline (5 Sessions + 2 Workshops) */
+.tl{margin-top:38px;display:flex;flex-direction:column;gap:14px;max-width:880px}
+.tli{
+  display:grid;grid-template-columns:150px 1fr;gap:22px;
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  padding:22px 24px;align-items:start;position:relative;
+  box-shadow:0 2px 10px rgba(15,41,74,.03);
+}
+.tli .d{
+  font-family:Lora,serif;font-size:21px;line-height:1.2;color:var(--navy);font-weight:600;
+  padding-right:14px;border-right:1px solid var(--line);
+}
+.tli .d small{
+  display:block;font-family:'Be Vietnam Pro',sans-serif;font-size:11.5px;
+  letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-top:5px;font-weight:600;
+}
+.tli h3{font-size:18.5px;margin:0 0 6px;color:var(--navy)}
+.tli p{margin:0;color:var(--soft);font-size:15px;line-height:1.6}
+.tli.hl{
+  background:var(--amber-soft);border-color:var(--amber-border);
+}
+.tli.hl .d{color:var(--amber);border-right-color:var(--amber-border)}
+
+/* Instructor */
+.person{
+  background:var(--surface);border:1px solid var(--line);border-radius:22px;
+  padding:28px;display:grid;grid-template-columns:176px minmax(0,1fr);gap:28px;
+  align-items:start;margin-top:36px;max-width:880px;position:relative;
+  box-shadow:0 8px 24px -16px rgba(15,41,74,.16);
+}
+.person-avatar{
+  width:176px;height:208px;border-radius:16px;
+  background:linear-gradient(160deg,var(--navy) 0%,var(--navy-mid) 100%);
+  color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:16px;border:1px solid rgba(255,255,255,.1);
+}
+.person-avatar span{
+  width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.12);
+  display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:10px;
+}
+.person-avatar b{font-family:Lora,serif;font-size:16.5px;color:#fff}
+.person h3{font-size:24px;margin:0 0 6px;color:var(--navy)}
+.person .role{
+  font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--emerald);margin-bottom:10px;
+}
+.facts{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:9px}
+.facts li{position:relative;padding-left:18px;color:var(--soft);font-size:15.5px;line-height:1.58}
+.facts li:before{
+  content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;
+  border-radius:2px;background:var(--amber-bright);
+}
+.facts li strong{color:var(--ink)}
+
+/* Pricing */
+.ptitle{text-align:center}
+.ptitle h2,.ptitle .sub{margin-left:auto;margin-right:auto}
+.price{
+  max-width:540px;margin:38px auto 0;
+  background:linear-gradient(165deg,#0f294a 0%,#15345c 100%);
+  color:#f9fafb;border-radius:24px;padding:34px;
+  box-shadow:0 26px 52px -26px rgba(11,19,32,.55);
+  position:relative;border:1px solid rgba(255,255,255,.12);
+}
+.price .tag{
+  display:inline-block;background:var(--amber-bright);color:var(--ink);
+  font-weight:700;font-size:12px;letter-spacing:.05em;border-radius:999px;
+  padding:4px 12px;margin-bottom:12px;
+}
+.price h3{font-size:22px;margin:0 0 12px;line-height:1.3;color:#fff}
+.price .was{
+  font-family:Lora,serif;font-size:21px;color:rgba(255,255,255,.5);
+  text-decoration:line-through;text-decoration-color:var(--amber-bright);text-decoration-thickness:2px;
+}
+.price .amt{font-family:Lora,serif;font-size:52px;line-height:1.05;color:#fff;margin:4px 0}
+.price .after2{font-size:14px;color:#93c5fd;font-weight:500}
+.price ul{list-style:none;padding:0;margin:20px 0 26px}
+.price li{
+  padding:10px 0 10px 26px;position:relative;
+  border-top:1px solid rgba(255,255,255,.12);font-size:15px;color:#f3f4f6;
+}
+.price li:before{content:"✓";position:absolute;left:0;color:#6ee7b7;font-weight:700}
+.price .btn{width:100%}
+.pnote{text-align:center;font-size:14px;color:var(--muted);margin-top:18px}
+
+/* FAQ */
+.faq{margin-top:32px;max-width:860px}
+details{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:0 22px;margin-bottom:12px;position:relative;
+}
+summary{
+  cursor:pointer;font-weight:600;font-size:17px;list-style:none;
+  display:flex;justify-content:space-between;align-items:center;gap:16px;
+  color:var(--navy);padding:18px 0;padding-right:76px;
+}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:22px;line-height:1;color:var(--amber);transition:transform .2s}
+details[open] summary:after{transform:rotate(45deg)}
+details p{
+  color:var(--soft);margin:0;padding:0 0 18px;font-size:15.5px;line-height:1.62;
+  border-top:1px solid var(--line);padding-top:14px;
+}
+
+/* Final CTA */
+.final{
+  text-align:center;
+  background:linear-gradient(165deg,#0f294a 0%,#16365f 100%);
+  color:#fff;
+}
+.final h2{margin-left:auto;margin-right:auto;color:#fff}
+.final .sub{margin:0 auto 28px;color:#d1d5db}
+.sign{font-family:Lora,serif;font-style:italic;font-size:18.5px;margin-top:26px;color:#fcd34d}
+footer{
+  padding:28px 0 96px;color:var(--muted);font-size:13.5px;
+  background:var(--surface);position:relative;border-top:1px solid var(--line);
+}
+
+/* Sticky Bar */
+.sbar{
+  position:fixed;left:12px;right:12px;bottom:12px;z-index:60;
+  background:var(--navy);color:#fff;border:1px solid rgba(255,255,255,.15);
+  border-radius:16px;padding:10px 14px 10px 18px;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:0 16px 36px rgba(11,19,32,.4);
+  max-width:760px;margin:0 auto;transform:translateY(150%);transition:transform .35s ease;
+}
+.sbar.show{transform:none}
+.sbar .p{flex:1;font-size:13.5px;line-height:1.35}
+.sbar .p b{color:var(--amber-bright);font-size:15.5px}
+.sbar .btn{padding:9px 16px;font-size:14px;border-radius:10px}
+
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+
+@media(max-width:900px){
+  .hero .wrap,.grid2{grid-template-columns:1fr}
+  .gets{grid-template-columns:1fr 1fr}
+  .navlinks{display:none}
+  .ph{margin:0 auto;max-width:420px}
+}
+@media(max-width:600px){
+  body{font-size:16px}
+  section{padding:60px 0}
+  header.hero{padding:32px 0 42px}
+  .gets{grid-template-columns:1fr}
+  .person{grid-template-columns:1fr;gap:16px;padding:20px}
+  .person-avatar{width:100%;height:132px}
+  .tli{grid-template-columns:1fr;gap:8px}
+  .tli .d{border-right:none;border-bottom:1px solid var(--line);padding-right:0;padding-bottom:8px}
+  .quote{font-size:18px;padding:18px 20px}
+  .lead{font-size:16.5px}
+  .tagline{font-size:18.5px}
+  .price{padding:26px 22px}
+  .price .amt{font-size:46px}
+}
+
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <div class="logo">
+    <span class="logo-mark">A</span>
+    AI Kế Toán <span>5 Buổi + 2 WS</span>
+  </div>
+  <div class="navlinks">
+    <a href="#phu-hop">Dành cho ai</a>
+    <a href="#gia-tri">Lợi ích</a>
+    <a href="#lo-trinh">Lộ trình học</a>
+    <a href="#giang-vien">Người hướng dẫn</a>
+    <a href="#hoc-phi">Học phí</a>
+    <a href="#hoi-dap">Hỏi đáp</a>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <a class="btn sm y" href="#hoc-phi">Xem học phí</a>
+  </div>
+</div></nav>
+
+<header class="hero bg-grid" id="hero-section"><div class="wrap">
+  <div style="position:relative">
+    <span class="eyebrow"><span class="eyebrow-dot"></span><span class="nb">Chương trình thực chiến</span> · <span class="nb">5 Buổi + 2 Workshop</span></span>
+    <h1><span class="nb">AI Cho Kế Toán –</span> <span class="nb">Biến Thao Tác</span> <span class="nb">Lặp Lại</span> <em><span class="nb">Thành 1 Nút Ấn</span></em></h1>
+    <p class="tagline">Không cần biết lập trình. Ứng dụng trực tiếp vào Excel, Google Sheet, Quản lý hồ sơ &amp; Báo cáo Thuế.</p>
+    <p class="lead"><strong class="hook">Bạn nghe nói nhiều về AI, nhưng chưa biết bắt đầu từ đâu trong công việc kế toán?</strong> Khóa học giúp bạn nắm chắc tư duy nền tảng, tự tay dùng AI viết code VBA, tạo nút ấn tự động hóa sổ sách và xuất báo cáo chuẩn xác chỉ trong vài thao tác.</p>
+    
+    <div class="price-box">
+      <div class="heroprice"><s class="pwas">1.500.000đ</s><b class="pnow">790.000đ</b><span class="off">Ưu đãi khóa mới</span></div>
+      <p class="small">Học phí trọn gói dành cho học viên đăng ký sớm trước ngày khai giảng.</p>
+    </div>
+
+    <div class="count"><span class="dot">⚡</span><span>Đồng hành <b>cầm tay chỉ việc</b> – Giải quyết trực tiếp điểm đau thực tế</span></div>
+    <div class="cta-row">
+      <a class="btn y" href="#hoc-phi">Xem học phí →</a>
+      <a class="btn ghost" href="#lo-trinh">Xem chi tiết 5 buổi học</a>
+    </div>
+    <div class="pills">
+      <span class="pill y">5 Buổi thực hành chuyên sâu</span>
+      <span class="pill t">2 Buổi Workshop tư vấn</span>
+      <span class="pill">Không cần biết code</span>
+      <span class="pill">Cộng đồng đồng hành dài hạn</span>
+    </div>
+  </div>
+
+  <div class="ph" id="hero-visual">
+    <div class="ph-header">
+      <span>Workflow Console</span>
+      <span class="ph-badge">No-Code VBA</span>
+    </div>
+    <div class="ph-mock">
+      <div class="m-top"><span>Excel &amp; Google Sheets</span><span>Macro</span></div>
+      <div class="m-title">Tổng hợp dữ liệu &amp; tách sổ chi tiết tự động</div>
+      <div class="m-meta">
+        <span class="m-btn">▶ Chạy tự động (1 Click)</span>
+        <span class="m-stat">Tiết kiệm ~3h/tuần</span>
+      </div>
+    </div>
+    <div class="ph-mock">
+      <div class="m-top"><span>Thuế &amp; Báo cáo quản trị</span><span>PowerPoint</span></div>
+      <div class="m-title">Chuẩn hóa số liệu &amp; xuất Slide trình bày nhanh</div>
+      <div class="m-meta">
+        <span class="m-btn" style="background:#6ee7b7;color:#064e3b">✓ Sẵn sàng áp dụng</span>
+        <span class="m-stat" style="color:#fcd34d">Bảo mật dữ liệu</span>
+      </div>
+    </div>
+    <div class="tag">
+      <b>Góc nhìn 12 năm Tài chính – Kế toán</b>
+      "Tôi không phải chuyên gia AI, nhưng tôi biết chính xác AI giúp gì cho công việc của kế toán."
+    </div>
+  </div>
+</div></header>
+
+<section id="phu-hop" class="reveal"><div class="wrap">
+  <span class="kicker">Chân dung học viên</span>
+  <h2>Khóa học này phù hợp với ai?</h2>
+  <p class="sub">Dành cho kế toán viên, kế toán tổng hợp và nhân sự văn phòng muốn giảm tải thao tác lặp lại và làm việc chủ động hơn.</p>
+  
+  <div class="grid2">
+    <div class="card">
+      <div class="ico">01</div>
+      <h3>Nghe về AI nhiều nhưng chưa thực sự hiểu nên chọn công cụ nào</h3>
+      <p>Giữa quá nhiều lựa chọn AI hiện nay, bạn chưa có bức tranh rõ ràng để biết công cụ nào phù hợp nhất với từng đầu việc kế toán.</p>
+    </div>
+    <div class="card">
+      <div class="ico">02</div>
+      <h3>Chưa thực sự hiểu điểm mạnh, yếu và tính năng từng công cụ</h3>
+      <p>Bạn cần nắm rõ giới hạn, cách kiểm soát dữ liệu, lượt dùng và thế mạnh riêng của từng công cụ để khai thác chính xác, tránh sai sót.</p>
+    </div>
+    <div class="card">
+      <div class="ico">03</div>
+      <h3>Chưa biết cách tìm điểm đau trong công việc và dùng AI giải quyết</h3>
+      <p>Nhiều thao tác lặp lại hàng ngày vẫn làm thủ công vì chưa biết cách nhận diện điểm nghẽn và thiết kế lời giải tự động hóa bằng AI.</p>
+    </div>
+    <div class="card">
+      <div class="ico">04</div>
+      <h3>Muốn tìm một cộng đồng đồng hành lâu dài cùng học tập, ứng dụng AI</h3>
+      <p>Bạn cần một môi trường trao đổi thực tế cùng những người làm nghề để chia sẻ cách làm, cập nhật ứng dụng và hỗ trợ nhau bền vững.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="gia-tri" class="alt reveal"><div class="wrap">
+  <span class="kicker">Giá trị cốt lõi</span>
+  <h2>Khóa học này mang lại cho bạn cái gì?</h2>
+  <p class="sub">Tập trung vào ứng dụng thực tiễn, thao tác rõ ràng và tư duy tự chủ để bạn làm được ngay trên dữ liệu công việc.</p>
+
+  <div class="gets">
+    <div class="card">
+      <div class="ico">01</div>
+      <h3>Kiến thức nền tảng căn bản nhất khi làm việc với AI</h3>
+      <p>Nắm vững nguyên tắc sử dụng AI an toàn, cách đặt prompt hiệu quả và hiểu đúng cách vận hành của các công cụ phổ biến.</p>
+    </div>
+    <div class="card">
+      <div class="ico">02</div>
+      <h3>Biến các công việc lặp lại chỉ còn là các nút ấn tự động</h3>
+      <p>Tự động hóa các bước xử lý lặp đi lặp lại trên Excel và Google Sheet thành nút bấm gọn gàng, giảm thao tác thủ công.</p>
+    </div>
+    <div class="card">
+      <div class="ico">03</div>
+      <h3>Ứng dụng AI xây dựng báo cáo, loại bỏ thao tác lặp lại</h3>
+      <p>Xây dựng luồng xử lý dữ liệu để lập báo cáo nhanh chóng, nhất quán và giảm thiểu sai sót do làm tay nhiều lần.</p>
+    </div>
+    <div class="card">
+      <div class="ico">04</div>
+      <h3>Ứng dụng AI viết code mà không cần hiểu code</h3>
+      <p>Dùng ngôn ngữ tự nhiên để AI tạo mã VBA/tự động hóa và hướng dẫn bạn áp dụng dễ dàng ngay cả khi chưa từng học lập trình.</p>
+    </div>
+    <div class="card">
+      <div class="ico">05</div>
+      <h3>Nhiều ứng dụng khác trong công việc kế toán, văn phòng</h3>
+      <p>Mở rộng sang quản lý hồ sơ, xây dựng thư viện tài liệu, hỗ trợ công việc liên quan tới thuế và trình bày báo cáo PowerPoint.</p>
+    </div>
+    <div class="card">
+      <div class="ico">06</div>
+      <h3>Tự đi tiếp các hành trình tiếp theo</h3>
+      <p>Xây dựng nền tảng tư duy và thói quen làm việc cùng cộng đồng để tiếp tục tự khám phá, cải tiến lâu dài sau khóa học.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="lo-trinh" class="reveal"><div class="wrap">
+  <span class="kicker">Lộ trình đào tạo</span>
+  <h2>5 buổi học thực hành &amp; 2 buổi Workshop chuyên sâu</h2>
+  <p class="sub">Thiết kế theo từng nhóm nghiệp vụ cốt lõi: từ nền tảng, Excel, Google Sheet, hồ sơ – báo cáo đến thuế, PowerPoint và giải đáp thực tế.</p>
+
+  <div class="tl">
+    <div class="tli">
+      <div class="d">Buổi 1<small>Nền tảng &amp; Prompt</small></div>
+      <div>
+        <h3>AI ứng dụng cao cho kế toán, lưu ý sử dụng, Prompt hiệu quả &amp; VBA</h3>
+        <p>Giới thiệu các AI có tính ứng dụng cao cho công việc kế toán; thông tin quan trọng khi sử dụng (dữ liệu, bảo mật, lượt dùng); cách viết <strong>Prompt hiệu quả</strong> và tiếp cận <strong>VBA</strong>.</p>
+      </div>
+    </div>
+
+    <div class="tli">
+      <div class="d">Buổi 2<small>VBA trong Excel</small></div>
+      <div>
+        <h3>Cùng AI biến công việc lặp lại thành nút ấn trên Excel</h3>
+        <p>Ứng dụng AI viết mã VBA trong Excel để tự động hóa các thao tác lặp lại và gắn thành nút ấn tiện lợi ngay trên bảng tính.</p>
+      </div>
+    </div>
+
+    <div class="tli">
+      <div class="d">Buổi 3<small>Google Sheet</small></div>
+      <div>
+        <h3>Tự động hóa công việc thành nút ấn trên Google Sheet &amp; tiện ích Google</h3>
+        <p>Cùng AI xây dựng nút ấn tự động hóa trên Google Sheet và kết hợp hiệu quả với các tiện ích trong hệ sinh thái Google.</p>
+      </div>
+    </div>
+
+    <div class="tli">
+      <div class="d">Buổi 4<small>Hồ sơ &amp; Báo cáo</small></div>
+      <div>
+        <h3>Quản lý hồ sơ, lưu trữ &amp; xây dựng báo cáo tự động từ dữ liệu</h3>
+        <p>Cùng AI quản lý hồ sơ, lưu trữ khoa học và xây dựng báo cáo tự động trong vài thao tác xử lý dữ liệu.</p>
+      </div>
+    </div>
+
+    <div class="tli">
+      <div class="d">Buổi 5<small>PowerPoint &amp; Thuế</small></div>
+      <div>
+        <h3>Báo cáo PowerPoint tự động, thư viện tài liệu &amp; ứng dụng cho công việc Thuế</h3>
+        <p>Cùng AI xây dựng báo cáo trình bày PowerPoint, xây dựng thư viện tài liệu và ứng dụng AI cho công việc liên quan tới thuế.</p>
+      </div>
+    </div>
+
+    <div class="tli hl">
+      <div class="d">Workshop 1<small>Giải đáp &amp; Tư duy</small></div>
+      <div>
+        <h3>Giải đáp thắc mắc &amp; củng cố tư duy 5 buổi học</h3>
+        <p>Tổng kết, giải đáp các câu hỏi phát sinh và làm rõ tư duy cốt lõi xuyên suốt 5 buổi học để áp dụng chuẩn xác.</p>
+      </div>
+    </div>
+
+    <div class="tli hl">
+      <div class="d">Workshop 2<small>Tư vấn giải pháp</small></div>
+      <div>
+        <h3>Bạn chỉ cần chia sẻ điểm đau, tôi sẽ tư vấn cho bạn giải pháp</h3>
+        <p>Tập trung vào chính bài toán và điểm đau trong công việc thực tế của từng học viên để cùng định hướng giải pháp ứng dụng AI phù hợp.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="giang-vien" class="warm reveal"><div class="wrap">
+  <span class="kicker">Người hướng dẫn</span>
+  <h2>Ai là người hướng dẫn bạn?</h2>
+  
+  <div class="person">
+    <div class="person-avatar">
+      <span>📋</span>
+      <b>Người hướng dẫn</b>
+      <small style="color:#93c5fd;margin-top:4px;font-size:12.5px">Tài chính – Kế toán</small>
+    </div>
+    <div>
+      <div class="role">12 Năm Kinh Nghiệm Tài Chính – Kế Toán &amp; Đào Tạo Thực Tế</div>
+      <h3>Hiểu nghiệp vụ kế toán để chọn đúng giải pháp AI</h3>
+      <ul class="facts">
+        <li><strong>Tôi không phải chuyên gia AI</strong> nhưng tôi biết AI có thể giúp gì cho công việc của kế toán.</li>
+        <li><strong>Kinh nghiệm 12 năm</strong> làm công việc tài chính, kế toán.</li>
+        <li><strong>Kinh nghiệm đào tạo</strong> kế toán thực tế.</li>
+        <li><strong>Coaching công việc</strong> cải tiến liên quan tới kế toán.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="quote">
+    "Tôi không phải chuyên gia AI nhưng tôi biết AI có thể giúp gì cho công việc của kế toán."
+    <small>— Đồng hành thực tế từ kinh nghiệm 12 năm làm tài chính, kế toán và coaching cải tiến quy trình</small>
+  </div>
+</div></section>
+
+<section id="hoc-phi" class="reveal"><div class="wrap">
+  <div class="ptitle">
+    <span class="kicker">Đăng ký tham gia</span>
+    <h2>Trọn bộ 5 buổi học &amp; 2 buổi Workshop</h2>
+    <p class="sub">Thực hành trên Excel, Google Sheet, quản lý hồ sơ, báo cáo PowerPoint và nghiệp vụ liên quan tới thuế.</p>
+  </div>
+
+  <div class="price">
+    <span class="tag">ƯU ĐÃI ĐĂNG KÝ SỚM</span>
+    <h3>Khóa học AI Thực Chiến Cho Kế Toán</h3>
+    <div class="was">1.500.000đ</div>
+    <div class="amt">790.000đ</div>
+    <div class="after2">Học phí trọn gói chương trình</div>
+    <ul>
+      <li>5 buổi học trọng tâm (AI cho kế toán &amp; lưu ý/Prompt/VBA, Excel VBA, Google Sheet, Hồ sơ &amp; báo cáo, PowerPoint &amp; thuế)</li>
+      <li>Workshop 1: Giải đáp thắc mắc &amp; tư duy 5 buổi học</li>
+      <li>Workshop 2: Chia sẻ điểm đau – tư vấn giải pháp thực tế</li>
+      <li>Tài liệu hướng dẫn &amp; cộng đồng đồng hành học tập, ứng dụng AI lâu dài</li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="hoi-dap" class="alt reveal"><div class="wrap">
+  <span class="kicker">Giải đáp nhanh</span>
+  <h2>Câu hỏi thường gặp</h2>
+  
+  <div class="faq">
+    <details>
+      <summary><span>Không biết code hoặc chưa từng viết VBA có theo được khóa học không?</span></summary>
+      <p>Có. Trọng tâm của khóa học là dùng AI để viết code và tạo nút ấn tự động hóa mà không cần bạn phải hiểu sâu về lập trình.</p>
+    </details>
+    <details>
+      <summary><span>Tại sao Buổi 1 lại nhấn mạnh lưu ý khi dùng AI (dữ liệu, bảo mật, lượt dùng)?</span></summary>
+      <p>Với công việc tài chính – kế toán, việc kiểm soát dữ liệu, bảo mật thông tin và nắm rõ giới hạn lượt dùng của từng công cụ là bước nền tảng để làm việc an toàn và hiệu quả.</p>
+    </details>
+    <details>
+      <summary><span>Workshop 1 và Workshop 2 khác nhau như thế nào?</span></summary>
+      <p>Workshop 1 tập trung giải đáp thắc mắc và củng cố tư duy xuyên suốt 5 buổi học; Workshop 2 tập trung vào việc bạn chia sẻ điểm đau công việc để nhận tư vấn giải pháp phù hợp.</p>
+    </details>
+    <details>
+      <summary><span>Sau khi hoàn thành khóa học tôi có được hỗ trợ tiếp không?</span></summary>
+      <p>Khóa học hướng tới việc giúp bạn tự đi tiếp các hành trình tiếp theo cùng cộng đồng đồng hành lâu dài để học tập và ứng dụng AI trong công việc.</p>
+    </details>
+  </div>
+</div></section>
+
+<section class="final reveal" id="final-cta"><div class="wrap">
+  <span class="eyebrow" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.2)">Sẵn sàng áp dụng thực tế</span>
+  <h2>Biến thao tác lặp lại thành quy trình gọn nhẹ hơn mỗi ngày</h2>
+  <p class="sub">Bắt đầu từ tư duy đúng, công cụ phù hợp và giải pháp gắn liền với công việc kế toán thực tế của bạn.</p>
+  <a class="btn y" href="#hoc-phi">Xem học phí →</a>
+  <div class="sign">Hẹn gặp bạn trong chương trình!</div>
+</div></section>
+
+<footer id="footer-section"><div class="wrap">
+  © 2026 AI Thực Chiến Cho Kế Toán · Giải pháp ứng dụng AI cho công việc tài chính &amp; kế toán.
+</div></footer>
+
+<div class="sbar" id="sbar">
+  <div class="p">AI Cho Kế Toán (5 Buổi + 2 WS) · <b>790.000đ</b></div>
+  <a class="btn y" href="#hoc-phi">Xem học phí →</a>
+</div>
+
+
+<script>
+// Hiệu ứng xuất hiện mượt mà khi cuộn trang
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in');
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Hiển thị thanh đăng ký nổi ở dưới màn hình khi cuộn qua phần Hero
+const sbar = document.getElementById('sbar');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 520) {
+    sbar.classList.add('show');
+  } else {
+    sbar.classList.remove('show');
+  }
+}, { passive: true });
+
+</script>
+</body>
+</html>
