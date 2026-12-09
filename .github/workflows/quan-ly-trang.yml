@@ -1,0 +1,150 @@
+name: Quản lý trang
+
+on:
+  workflow_dispatch:
+    inputs:
+      fee:
+        description: "Học phí đang bán (VNĐ, ví dụ 790000)"
+        type: string
+      original_fee:
+        description: "Học phí gốc (VNĐ, ví dụ 1500000)"
+        type: string
+      headline:
+        description: "Tiêu đề chính đầu trang"
+        type: string
+      emphasis:
+        description: "Phần in nghiêng ở cuối tiêu đề"
+        type: string
+      tagline:
+        description: "Dòng giới thiệu ngắn dưới tiêu đề"
+        type: string
+      intro:
+        description: "Đoạn giới thiệu khóa học đầu trang"
+        type: string
+      current_text:
+        description: "Nội dung khác cần sửa: dán nguyên câu hoặc đoạn đang hiển thị"
+        type: string
+      new_text:
+        description: "Nội dung mới thay cho câu hoặc đoạn trên"
+        type: string
+  push:
+    branches: [main]
+    paths: [index.html]
+
+concurrency:
+  group: landing-page
+  queue: max
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.actor == github.repository_owner && github.triggering_actor == github.repository_owner))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Lưu nội dung trên GitHub
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python3 - <<'PY'
+          from html import escape
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import json
+          import os
+          import re
+
+          class PageText(HTMLParser):
+              def __init__(self, source, target):
+                  super().__init__()
+                  self.target = " ".join(target.split())
+                  self.line_offsets = [0, *(m.end() for m in re.finditer("\n", source))]
+                  self.skip_tag = None
+                  self.matches = []
+                  self.feed(source)
+                  self.close()
+
+              def handle_starttag(self, tag, attrs):
+                  if tag in {"head", "script", "style"}:
+                      self.skip_tag = tag
+
+              def handle_endtag(self, tag):
+                  if tag == self.skip_tag:
+                      self.skip_tag = None
+
+              def handle_data(self, text):
+                  if self.skip_tag is None and " ".join(text.split()) == self.target:
+                      line, column = self.getpos()
+                      start = self.line_offsets[line - 1] + column
+                      self.matches.append(start)
+
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+          inputs = {key: (value or "").strip() for key, value in event.get("inputs", {}).items()}
+          page = Path("index.html")
+          source = page.read_text(encoding="utf-8")
+          result = source
+
+          current_text = inputs.get("current_text", "")
+          new_text = inputs.get("new_text", "")
+          if bool(current_text) != bool(new_text):
+              raise SystemExit("Điền cả nội dung hiện tại và nội dung mới.")
+          if current_text:
+              if current_text == "Quản lý trang" or re.fullmatch(r"[\d. ]+[đ₫]", current_text):
+                  raise SystemExit("Dùng ô học phí riêng hoặc chọn một đoạn nội dung khác.")
+              parser = PageText(source, current_text)
+              if len(parser.matches) != 1:
+                  raise SystemExit("Dán nguyên câu hoặc đoạn xuất hiện đúng một lần trên trang.")
+              start = parser.matches[0]
+              match = re.match(r"[^<]+", source[start:])
+              if match is None:
+                  raise SystemExit("Không tìm thấy đoạn văn bản để cập nhật.")
+              raw_text = match.group()
+              end = start + len(raw_text)
+              indent = raw_text[:len(raw_text) - len(raw_text.lstrip())]
+              trailing = raw_text[len(raw_text.rstrip()):]
+              result = result[:start] + indent + escape(new_text, quote=False) + trailing + result[end:]
+
+          for field, count in {
+              "fee": 3, "original_fee": 2, "headline": 1, "emphasis": 1,
+              "tagline": 1, "intro": 1,
+          }.items():
+              value = inputs.get(field, "")
+              if not value:
+                  continue
+              if field in {"fee", "original_fee"}:
+                  if not re.fullmatch(r"[0-9]{1,12}", value):
+                      raise SystemExit("Nhập học phí bằng chữ số, ví dụ 790000.")
+                  value = f"{int(value):,}".replace(",", ".") + "đ"
+              start = f"<!--content:{field}-->"
+              end = f"<!--/content:{field}-->"
+              pattern = re.escape(start) + r".*?" + re.escape(end)
+              replacement = start + escape(value, quote=False) + end
+              result, replaced = re.subn(pattern, lambda match: replacement, result, flags=re.S)
+              if replaced != count:
+                  raise SystemExit(f"Không tìm đủ vị trí hiển thị cho trường {field}.")
+
+          if result != source:
+              page.write_text(result, encoding="utf-8")
+          PY
+          if ! git diff --quiet -- index.html; then
+            git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -am 'Cập nhật nội dung landing page'
+            git push origin HEAD:main
+          fi
+      - uses: actions/configure-pages@v5
+      - name: Chuẩn bị trang công khai
+        run: install -D index.html public/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - name: Xuất bản trang
+        id: deployment
+        uses: actions/deploy-pages@v4
