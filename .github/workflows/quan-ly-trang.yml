@@ -3,9 +3,6 @@ name: Quản lý trang
 on:
   workflow_dispatch:
     inputs:
-      edits_json:
-        description: "Bản cập nhật từ landing page (dán nội dung đã sao chép)"
-        type: string
       fee:
         description: "Học phí đang bán (VNĐ, ví dụ 790000)"
         type: string
@@ -32,7 +29,7 @@ on:
         type: string
   push:
     branches: [main]
-    paths: [index.html, admin-editor.js]
+    paths: [index.html]
 
 concurrency:
   group: landing-page
@@ -87,42 +84,13 @@ jobs:
           inputs = {key: (value or "").strip() for key, value in event.get("inputs", {}).items()}
           page = Path("index.html")
           source = page.read_text(encoding="utf-8")
-          fields = {
-              "fee": 3, "original_fee": 2, "headline": 1, "emphasis": 1,
-              "tagline": 1, "intro": 1,
-          }
-          edits = []
-          payload = inputs.pop("edits_json", "")
-          if payload:
-              if len(payload) > 20000 or any(inputs.values()):
-                  raise SystemExit("Chỉ dán bản cập nhật từ landing page và để trống các ô còn lại.")
-              try:
-                  data = json.loads(payload)
-                  if not isinstance(data, dict) or set(data) != {"fields", "texts"}:
-                      raise ValueError
-                  if not isinstance(data["fields"], dict) or not set(data["fields"]) <= fields.keys():
-                      raise ValueError
-                  if not isinstance(data["texts"], list) or len(data["texts"]) > 150:
-                      raise ValueError
-                  inputs = {key: value.strip() for key, value in data["fields"].items()}
-                  for edit in data["texts"]:
-                      if not isinstance(edit, dict) or set(edit) != {"current", "replacement"}:
-                          raise ValueError
-                      edits.append((edit["current"].strip(), edit["replacement"].strip()))
-              except (ValueError, AttributeError, TypeError):
-                  raise SystemExit("Bản cập nhật không hợp lệ. Hãy sao chép lại từ landing page.")
+          result = source
 
           current_text = inputs.get("current_text", "")
           new_text = inputs.get("new_text", "")
           if bool(current_text) != bool(new_text):
               raise SystemExit("Điền cả nội dung hiện tại và nội dung mới.")
           if current_text:
-              edits.append((current_text, new_text))
-
-          replacements = {}
-          for current_text, new_text in edits:
-              if not current_text or not new_text or len(new_text) > 2500:
-                  raise SystemExit("Nội dung mới phải có từ 1 đến 2.500 ký tự.")
               if current_text == "Quản lý trang" or re.fullmatch(r"[\d. ]+[đ₫]", current_text):
                   raise SystemExit("Dùng ô học phí riêng hoặc chọn một đoạn nội dung khác.")
               parser = PageText(source, current_text)
@@ -136,20 +104,15 @@ jobs:
               end = start + len(raw_text)
               indent = raw_text[:len(raw_text) - len(raw_text.lstrip())]
               trailing = raw_text[len(raw_text.rstrip()):]
-              if start in replacements:
-                  raise SystemExit("Một đoạn nội dung xuất hiện hai lần trong bản cập nhật.")
-              replacements[start] = (end, indent + escape(new_text, quote=False) + trailing)
+              result = result[:start] + indent + escape(new_text, quote=False) + trailing + result[end:]
 
-          result = source
-          for start, (end, replacement) in sorted(replacements.items(), reverse=True):
-              result = result[:start] + replacement + result[end:]
-
-          for field, count in fields.items():
+          for field, count in {
+              "fee": 3, "original_fee": 2, "headline": 1, "emphasis": 1,
+              "tagline": 1, "intro": 1,
+          }.items():
               value = inputs.get(field, "")
               if not value:
                   continue
-              if len(value) > 2500:
-                  raise SystemExit("Nội dung mới phải có từ 1 đến 2.500 ký tự.")
               if field in {"fee", "original_fee"}:
                   if not re.fullmatch(r"[0-9]{1,12}", value):
                       raise SystemExit("Nhập học phí bằng chữ số, ví dụ 790000.")
@@ -172,11 +135,7 @@ jobs:
             git push origin HEAD:main
           fi
       - name: Chuẩn bị trang công khai
-        run: |
-          install -D index.html public/index.html
-          if [ -f admin-editor.js ]; then
-            install -D admin-editor.js public/admin-editor.js
-          fi
+        run: install -D index.html public/index.html
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
