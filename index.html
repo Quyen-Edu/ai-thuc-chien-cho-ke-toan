@@ -390,30 +390,6 @@ footer{
   padding:28px 0 96px;color:var(--muted);font-size:13.5px;
   background:var(--surface);position:relative;border-top:1px solid var(--line);
 }
-.editor-entry{margin-top:12px}
-#start-editor[hidden]{display:none}
-.editor-bar{
-  position:fixed;inset:auto 0 0;z-index:80;background:var(--navy);color:#fff;
-  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
-  gap:10px;padding:12px 16px;box-shadow:0 -4px 24px rgba(11,19,32,.24)
-}
-.editor-bar[hidden]{display:none}
-.editor-bar p{margin:0}
-.editing footer{padding-bottom:150px}
-.editing .sbar{display:none}
-.editing [contenteditable]{outline:2px dashed #9a6516;outline-offset:4px;cursor:text}
-.editing [contenteditable]:focus{outline:3px solid #2678c4}
-#publish-dialog{
-  width:min(530px,calc(100% - 32px));max-height:calc(100% - 32px);
-  padding:24px;border:1px solid var(--line-strong);border-radius:16px;color:var(--ink)
-}
-#publish-dialog::backdrop{background:rgba(11,19,32,.67)}
-#publish-dialog h2{margin-top:0;font-size:24px}
-#publish-dialog textarea{box-sizing:border-box;width:100%;min-height:96px;margin:6px 0 10px}
-.editor-dialog-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-#editor-status{color:#ffe097;font-size:13px}
-#editor-status:empty{display:none}
-
 /* Sticky Bar */
 .sbar{
   position:fixed;left:12px;right:12px;bottom:12px;z-index:60;
@@ -478,12 +454,12 @@ footer{
 <header class="hero bg-grid" id="hero-section"><div class="wrap">
   <div style="position:relative">
     <span class="eyebrow"><span class="eyebrow-dot"></span><span class="nb">Chương trình thực chiến</span> · <span class="nb">5 Buổi + 2 Workshop</span></span>
-    <h1><span data-edit-field="headline"><!--content:headline--><span class="nb">AI Cho Kế Toán –</span> <span class="nb">Biến Thao Tác</span> <span class="nb">Lặp Lại</span><!--/content:headline--></span> <em data-edit-field="emphasis"><!--content:emphasis--><span class="nb">Thành 1 Nút Ấn</span><!--/content:emphasis--></em></h1>
-    <p class="tagline" data-edit-field="tagline"><!--content:tagline-->Không cần biết lập trình. Ứng dụng trực tiếp vào Excel, Google Sheet, Quản lý hồ sơ &amp; Báo cáo Thuế.<!--/content:tagline--></p>
-    <p class="lead"><strong class="hook">Bạn nghe nói nhiều về AI, nhưng chưa biết bắt đầu từ đâu trong công việc kế toán?</strong> <span data-edit-field="intro"><!--content:intro-->Khóa học giúp bạn nắm chắc tư duy nền tảng, tự tay dùng AI viết code VBA, tạo nút ấn tự động hóa sổ sách và xuất báo cáo chuẩn xác chỉ trong vài thao tác.<!--/content:intro--></span></p>
+    <h1><!--content:headline--><span class="nb">AI Cho Kế Toán –</span> <span class="nb">Biến Thao Tác</span> <span class="nb">Lặp Lại</span><!--/content:headline--> <em><!--content:emphasis--><span class="nb">Thành 1 Nút Ấn</span><!--/content:emphasis--></em></h1>
+    <p class="tagline"><!--content:tagline-->Không cần biết lập trình. Ứng dụng trực tiếp vào Excel, Google Sheet, Quản lý hồ sơ &amp; Báo cáo Thuế.<!--/content:tagline--></p>
+    <p class="lead"><strong class="hook">Bạn nghe nói nhiều về AI, nhưng chưa biết bắt đầu từ đâu trong công việc kế toán?</strong> <!--content:intro-->Khóa học giúp bạn nắm chắc tư duy nền tảng, tự tay dùng AI viết code VBA, tạo nút ấn tự động hóa sổ sách và xuất báo cáo chuẩn xác chỉ trong vài thao tác.<!--/content:intro--></p>
     
     <div class="price-box">
-      <div class="heroprice"><s class="pwas" data-edit-field="original_fee"><!--content:original_fee-->1.500.000đ<!--/content:original_fee--></s><b class="pnow" data-edit-field="fee"><!--content:fee-->790.000đ<!--/content:fee--></b><span class="off">Ưu đãi khóa mới</span></div>
+      <div class="heroprice"><s class="pwas"><!--content:original_fee-->1.500.000đ<!--/content:original_fee--></s><b class="pnow"><!--content:fee-->790.000đ<!--/content:fee--></b><span class="off">Ưu đãi khóa mới</span></div>
       <p class="small">Học phí trọn gói dành cho học viên đăng ký sớm trước ngày khai giảng.</p>
     </div>
 
@@ -698,8 +674,8 @@ footer{
   <div class="price">
     <span class="tag">ƯU ĐÃI ĐĂNG KÝ SỚM</span>
     <h3>Khóa học AI Thực Chiến Cho Kế Toán</h3>
-    <div class="was" data-edit-field="original_fee"><!--content:original_fee-->1.500.000đ<!--/content:original_fee--></div>
-    <div class="amt" data-edit-field="fee"><!--content:fee-->790.000đ<!--/content:fee--></div>
+    <div class="was"><!--content:original_fee-->1.500.000đ<!--/content:original_fee--></div>
+    <div class="amt"><!--content:fee-->790.000đ<!--/content:fee--></div>
     <div class="after2">Học phí trọn gói chương trình</div>
     <ul>
       <li>5 buổi học trọng tâm (AI cho kế toán &amp; lưu ý/Prompt/VBA, Excel VBA, Google Sheet, Hồ sơ &amp; báo cáo, PowerPoint &amp; thuế)</li>
@@ -744,38 +720,13 @@ footer{
 
 <footer id="footer-section"><div class="wrap">
   © 2026 AI Thực Chiến Cho Kế Toán · Giải pháp ứng dụng AI cho công việc tài chính &amp; kế toán.
-  <div class="editor-entry">
-    <button type="button" class="btn ghost sm" id="start-editor" hidden>Chỉnh sửa trang</button>
-    <a class="btn ghost sm" id="github-editor" href="https://github.com/thinhla273/ai-thuc-chien-cho-ke-toan/actions/workflows/quan-ly-trang.yml" target="_blank" rel="noopener">Quản lý trên GitHub</a>
-  </div>
+  <p><a href="https://github.com/thinhla273/ai-thuc-chien-cho-ke-toan/actions/workflows/quan-ly-trang.yml" target="_blank" rel="noopener">Quản lý trang</a></p>
 </div></footer>
 
 <div class="sbar" id="sbar">
-  <div class="p">AI Cho Kế Toán (5 Buổi + 2 WS) · <b data-edit-field="fee"><!--content:fee-->790.000đ<!--/content:fee--></b></div>
+  <div class="p">AI Cho Kế Toán (5 Buổi + 2 WS) · <b><!--content:fee-->790.000đ<!--/content:fee--></b></div>
   <a class="btn y" href="#hoc-phi">Xem học phí →</a>
 </div>
-
-<div class="editor-bar" id="editor-bar" hidden>
-  <p>Bản xem trước · Bấm vào chữ có viền để sửa</p>
-  <a class="btn ghost sm" href="#hoc-phi">Đến học phí</a>
-  <button type="button" class="btn ghost sm" id="cancel-editor">Hủy</button>
-  <button type="button" class="btn y sm" id="publish-editor">Xuất bản</button>
-  <p id="editor-status" role="status"></p>
-</div>
-
-<dialog id="publish-dialog" aria-labelledby="publish-title">
-  <h2 id="publish-title">Xác nhận xuất bản trên GitHub</h2>
-  <p>Sao chép bản cập nhật. Trên GitHub, bấm <strong>Run workflow</strong>, dán vào ô <strong>Bản cập nhật từ landing page</strong> rồi bấm <strong>Run workflow</strong> lần nữa để lưu.</p>
-  <label for="editor-payload">Bản cập nhật</label>
-  <textarea id="editor-payload" readonly spellcheck="false"></textarea>
-  <div class="editor-dialog-actions">
-    <button class="btn ghost sm" type="button" id="copy-editor">Sao chép</button>
-    <a class="btn y sm" id="publish-github" target="_blank" rel="noopener">Mở GitHub</a>
-    <form method="dialog"><button class="btn ghost sm">Quay lại</button></form>
-  </div>
-  <p id="copy-status" role="status"></p>
-</dialog>
-
 
 <script>
 // Hiệu ứng xuất hiện mượt mà khi cuộn trang
@@ -800,6 +751,5 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 
 </script>
-<script src="./admin-editor.js" defer></script>
 </body>
 </html>
