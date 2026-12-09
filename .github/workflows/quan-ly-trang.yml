@@ -36,16 +36,11 @@ concurrency:
   queue: max
 
 jobs:
-  publish:
+  prepare:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.actor == github.repository_owner && github.triggering_actor == github.repository_owner))
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -139,12 +134,24 @@ jobs:
               commit -am 'Cập nhật nội dung landing page'
             git push origin HEAD:main
           fi
-      - uses: actions/configure-pages@v5
       - name: Chuẩn bị trang công khai
         run: install -D index.html public/index.html
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
+          name: github-pages
+
+  publish:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Xuất bản trang
         id: deployment
         uses: actions/deploy-pages@v4
